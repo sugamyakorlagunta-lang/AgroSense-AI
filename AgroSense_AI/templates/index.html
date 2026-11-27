@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgroSense AI | Smart Farm Advisor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">🌱</span><div><strong>AgroSense AI</strong><small>Precision farming assistant</small></div></div>
+    <span class="pill">HACKATHON MVP · DEMO MODE</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">SMART WATER · HEALTHIER SOIL · BETTER DECISIONS</p>
+        <h1>Make every drop<br><em>and every input count.</em></h1>
+        <p class="hero-copy">Analyse farm conditions, estimate irrigation needs, review soil fertility and compare input costs in one place.</p>
+      </div>
+      <div class="hero-art">🌾<span>💧</span></div>
+    </section>
+
+    <section class="layout">
+      <form id="farmForm" class="panel form-panel">
+        <div class="section-heading"><div><p class="eyebrow">FARM PROFILE</p><h2>Enter farm details</h2></div><span class="step">01 / 02</span></div>
+        <div class="field-grid">
+          <label>Crop<select name="crop"><option>Maize</option><option>Rice</option><option>Wheat</option><option>Groundnut</option><option>Cotton</option><option>Vegetables</option></select></label>
+          <label>Soil type<select name="soil"><option>Loamy</option><option>Sandy</option><option>Clay</option></select></label>
+          <label>Farm area (hectares)<input name="area" type="number" min="0.01" step="0.01" value="1" required></label>
+          <label>Irrigation method<select name="method"><option>Drip</option><option>Sprinkler</option><option>Furrow</option><option>Flood</option></select></label>
+          <label>Soil moisture (%)<input name="moisture" type="number" min="0" max="100" value="25" required><small>Use a sensor reading or clearly labelled demo value.</small></label>
+          <label>Expected rainfall (mm/day)<input name="rainfall" type="number" min="0" max="200" step="0.1" value="0"></label>
+          <label>Reference ET₀ (mm/day)<input name="et0" type="number" min="0" max="15" step="0.1" value="4"></label>
+          <label>Water cost (₹ per 1,000 L)<input name="water_price" type="number" min="0" step="0.01" value="10"></label>
+          <label>Energy/pumping cost (₹ per cycle)<input name="energy_cost" type="number" min="0" step="0.01" value="100"></label>
+        </div>
+
+        <div class="subsection"><div><p class="eyebrow">SOIL TEST DATA</p><h3>Fertility measurements</h3></div><span class="hint">Enter lab/test-kit values</span></div>
+        <div class="field-grid three">
+          <label>Soil pH<input name="ph" type="number" min="0" max="14" step="0.1" value="6.5"></label>
+          <label>Nitrogen (demo units)<input name="nitrogen" type="number" min="0" value="35"></label>
+          <label>Phosphorus (demo units)<input name="phosphorus" type="number" min="0" value="25"></label>
+          <label>Potassium (demo units)<input name="potassium" type="number" min="0" value="42"></label>
+        </div>
+        <div class="subsection"><div><p class="eyebrow">COST COMPARISON</p><h3>Treatment cost estimates</h3></div></div>
+        <div class="field-grid">
+          <label>Organic treatment cost (₹)<input name="organic_cost" type="number" min="0" value="1800"></label>
+          <label>Conventional treatment cost (₹)<input name="conventional_cost" type="number" min="0" value="2400"></label>
+        </div>
+        <button class="primary-btn" type="submit">Analyse my farm <span>→</span></button>
+        <p class="form-note">Calculations are transparent prototype estimates, not certified agronomic advice.</p>
+      </form>
+
+      <aside class="side-column">
+        <div class="panel info-panel">
+          <p class="eyebrow">HOW IT WORKS</p>
+          <div class="mini-step"><b>1</b><div><strong>Farm inputs</strong><small>Crop, soil, moisture and weather</small></div></div>
+          <div class="mini-step"><b>2</b><div><strong>Analysis engine</strong><small>Water balance and soil-test rules</small></div></div>
+          <div class="mini-step"><b>3</b><div><strong>Action plan</strong><small>Water, fertility and cost insights</small></div></div>
+        </div>
+        <div class="panel note-panel"><span>💡</span><div><strong>Good data leads to better decisions</strong><p>For reliable results, use calibrated sensors, laboratory soil tests and local crop recommendations.</p></div></div>
+      </aside>
+    </section>
+
+    <section id="results" class="results hidden">
+      <div class="section-heading results-heading"><div><p class="eyebrow">YOUR FARM REPORT</p><h2>Analysis & recommendations</h2></div><button id="printBtn" class="secondary-btn" type="button">Print report ↗</button></div>
+      <div class="metric-grid">
+        <article class="metric"><span>Estimated water requirement</span><strong id="waterNeed">—</strong><small>litres for the entered farm area</small></article>
+        <article class="metric"><span>Potential water saved</span><strong id="waterSaved">—</strong><small>compared with demo baseline</small></article>
+        <article class="metric"><span>Irrigation cost savings</span><strong id="irrigationSaved">—</strong><small>estimated ₹ per calculation period</small></article>
+        <article class="metric highlight"><span>Estimated total savings</span><strong id="totalSaved">—</strong><small>including lower-cost treatment, if applicable</small></article>
+      </div>
+      <div class="result-grid">
+        <article class="panel result-card"><p class="eyebrow">WATER INTELLIGENCE</p><h3 id="waterStatus">—</h3><p id="waterAdvice"></p><div class="data-line"><span>Crop ET estimate</span><b id="cropEt">—</b></div><div class="data-line"><span>Net water need</span><b id="netNeed">—</b></div></article>
+        <article class="panel result-card"><p class="eyebrow">SOIL FERTILITY</p><h3>Soil-test observations</h3><ul id="nutrientFlags"></ul></article>
+        <article class="panel result-card"><p class="eyebrow">ORGANIC APPROACH</p><h3>Possible practices</h3><ul id="organicList"></ul></article>
+        <article class="panel result-card"><p class="eyebrow">CONVENTIONAL APPROACH</p><h3>Possible practices</h3><ul id="conventionalList"></ul></article>
+      </div>
+      <article class="panel compare-card">
+        <div><p class="eyebrow">INPUT COST COMPARISON</p><h3>Compare treatment budgets</h3><p id="treatmentChoice"></p></div>
+        <div class="cost-bars"><div><span>Organic</span><strong id="organicCost">—</strong><div class="bar"><i id="organicBar"></i></div></div><div><span>Conventional</span><strong id="conventionalCost">—</strong><div class="bar"><i id="conventionalBar"></i></div></div></div>
+      </article>
+      <p id="disclaimer" class="disclaimer"></p>
+    </section>
+    <footer>AgroSense AI · Built for a hackathon prototype · Validate recommendations with local agricultural experts.</footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
